@@ -181,6 +181,7 @@
         <div class="hero-actions">
           <button class="btn yellow" id="startGameBtn">Lancer la partie</button>
           <button class="btn secondary" id="resumeBtn">Reprendre la partie</button>
+          <button class="btn secondary" id="downloadAppBtn">↓ Télécharger l’application</button>
         </div>
       </div>
 
@@ -245,7 +246,7 @@
     function playerColor(p){return p.color||COLORS[0]}
     function playerChip(index){return [-2,0,3,5,7,9,11,12][index%8]}
     function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}
-    function refreshInstallButton(){$('installBtn').classList.toggle('hidden',isStandalone())}
+    function refreshInstallButton(){const installed=isStandalone();$('installBtn').classList.toggle('hidden',installed);$('downloadAppBtn').classList.toggle('hidden',installed)}
     function openInstallHelp(){
       const ua=navigator.userAgent.toLowerCase(),ios=/iphone|ipad|ipod/.test(ua);
       $('installHelpText').textContent=ios
@@ -327,6 +328,7 @@
     $('newGameBtn').addEventListener('click',()=>{state.game=null;saveState();renderSetup();screen('setupScreen')});
     $('modalCancel').addEventListener('click',closeConfirm);$('modalConfirm').addEventListener('click',()=>{const a=confirmAction;closeConfirm();if(a)a()});$('confirmModal').addEventListener('click',e=>{if(e.target===$('confirmModal'))closeConfirm()});
     $('installBtn').addEventListener('click',installApp);
+    $('downloadAppBtn').addEventListener('click',installApp);
     $('installHelpClose').addEventListener('click',()=> $('installModal').classList.add('hidden'));
     $('installHelpAction').addEventListener('click',()=> $('installModal').classList.add('hidden'));
     $('installModal').addEventListener('click',e=>{if(e.target===$('installModal'))$('installModal').classList.add('hidden')});
