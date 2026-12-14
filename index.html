@@ -4,6 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0a3942">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Skyjo Score">
+  <meta name="description" content="Compteur de points pour vos parties de Skyjo.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
   <title>Skyjo Score</title>
   <style>
     :root{
@@ -133,6 +140,8 @@
     .toast{position:fixed;left:50%;bottom:20px;z-index:200;transform:translate(-50%,20px);width:min(calc(100% - 28px),480px);padding:12px 14px;border-radius:15px;background:#f5fbff;color:#092036;font-weight:850;text-align:center;box-shadow:0 18px 45px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:.2s ease}.toast.show{opacity:1;transform:translate(-50%,0)}
 
     @media (min-width:720px){.app{padding:20px 22px 55px}.players-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.history-scores{grid-template-columns:repeat(4,minmax(0,1fr))}.form-actions{grid-template-columns:1fr 1fr 1fr}.modal-backdrop{place-items:center}}
+    .install-btn{width:auto;min-width:44px;padding:0 12px;font-weight:900}.install-btn span{display:none}
+    @media (min-width:720px){.install-btn span{display:inline}}
     @media (max-width:390px){.players-grid{grid-template-columns:1fr}.score-row{grid-template-columns:minmax(0,1fr) 96px}.leader{grid-template-columns:42px 1fr auto;padding-left:10px}.brand small{display:none}}
   </style>
 </head>
@@ -157,6 +166,7 @@
         </div>
       </div>
       <div class="top-actions">
+        <button class="icon-btn install-btn" id="installBtn" aria-label="Installer l'application" title="Installer l'application">↓ <span>Installer</span></button>
         <button class="icon-btn" id="homeBtn" aria-label="Accueil">⌂</button>
         <button class="icon-btn" id="resetBtn" aria-label="Réinitialiser">↻</button>
       </div>
@@ -201,6 +211,17 @@
   <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal"><h3 id="modalTitle">Confirmer</h3><p id="modalText">Êtes-vous sûr ?</p><div class="modal-actions"><button class="btn secondary" id="modalCancel">Annuler</button><button class="btn danger" id="modalConfirm">Confirmer</button></div></div>
   </div>
+  <div id="installModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3>Installer Skyjo Score</h3>
+      <p id="installHelpText">Vous pouvez installer l'application depuis le menu de votre navigateur.</p>
+      <div class="modal-actions">
+        <button class="btn secondary" id="installHelpClose">Fermer</button>
+        <button class="btn yellow" id="installHelpAction">Compris</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" aria-live="polite"></div>
 
   <script>
@@ -209,7 +230,7 @@
     const COLORS=['#36d8c2','#ffd84f','#f6a84a','#61d777','#49afe8','#b08bff','#ff7dae','#8fd5c1'];
     const $=id=>document.getElementById(id);
     const baseState={players:[],selectedIds:[],game:null};
-    let state=loadState(), confirmAction=null;
+    let state=loadState(), confirmAction=null, deferredInstallPrompt=null;
 
     function clone(v){return JSON.parse(JSON.stringify(v))}
     function uid(){return crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)}
@@ -223,6 +244,27 @@
     function closeConfirm(){$('confirmModal').classList.add('hidden');confirmAction=null}
     function playerColor(p){return p.color||COLORS[0]}
     function playerChip(index){return [-2,0,3,5,7,9,11,12][index%8]}
+    function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}
+    function refreshInstallButton(){$('installBtn').classList.toggle('hidden',isStandalone())}
+    function openInstallHelp(){
+      const ua=navigator.userAgent.toLowerCase(),ios=/iphone|ipad|ipod/.test(ua);
+      $('installHelpText').textContent=ios
+        ? 'Sur iPhone ou iPad : ouvrez cette page dans Safari, touchez Partager, puis « Sur l’écran d’accueil ».'
+        : 'Si le bouton d’installation natif n’apparaît pas, ouvrez le menu du navigateur puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».';
+      $('installModal').classList.remove('hidden');
+    }
+    async function installApp(){
+      if(isStandalone())return toast('Skyjo Score est déjà installé.');
+      if(deferredInstallPrompt){
+        deferredInstallPrompt.prompt();
+        const choice=await deferredInstallPrompt.userChoice;
+        if(choice.outcome==='accepted')toast('Installation lancée.');
+        deferredInstallPrompt=null;
+        refreshInstallButton();
+        return;
+      }
+      openInstallHelp();
+    }
 
     function addPlayer(name){const clean=name.trim().replace(/\s+/g,' ');if(!clean)return;if(state.players.some(p=>p.name.toLowerCase()===clean.toLowerCase()))return toast('Ce joueur existe déjà.');const p={id:uid(),name:clean.slice(0,24),color:COLORS[state.players.length%COLORS.length]};state.players.push(p);state.selectedIds.push(p.id);saveState();renderSetup()}
     function togglePlayer(id){const i=state.selectedIds.indexOf(id);if(i>=0)state.selectedIds.splice(i,1);else state.selectedIds.push(id);saveState();renderSetup()}
@@ -284,8 +326,15 @@
     $('rematchBtn').addEventListener('click',()=>{const ids=state.game.players.map(p=>p.id);state.selectedIds=ids;startGame(ids)});
     $('newGameBtn').addEventListener('click',()=>{state.game=null;saveState();renderSetup();screen('setupScreen')});
     $('modalCancel').addEventListener('click',closeConfirm);$('modalConfirm').addEventListener('click',()=>{const a=confirmAction;closeConfirm();if(a)a()});$('confirmModal').addEventListener('click',e=>{if(e.target===$('confirmModal'))closeConfirm()});
-    window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('confirmModal').classList.contains('hidden'))closeConfirm()});
-    renderSetup();if(state.game&&!state.game.finished)$('resumeBtn').classList.remove('hidden');
+    $('installBtn').addEventListener('click',installApp);
+    $('installHelpClose').addEventListener('click',()=> $('installModal').classList.add('hidden'));
+    $('installHelpAction').addEventListener('click',()=> $('installModal').classList.add('hidden'));
+    $('installModal').addEventListener('click',e=>{if(e.target===$('installModal'))$('installModal').classList.add('hidden')});
+    window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;refreshInstallButton()});
+    window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;refreshInstallButton();toast('Skyjo Score est installé.')});
+    window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('confirmModal').classList.contains('hidden'))closeConfirm();if(!$('installModal').classList.contains('hidden'))$('installModal').classList.add('hidden')}});
+    if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+    renderSetup();refreshInstallButton();if(state.game&&!state.game.finished)$('resumeBtn').classList.remove('hidden');
   })();
   </script>
 </body>
