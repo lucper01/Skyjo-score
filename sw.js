@@ -1,11 +1,13 @@
-const CACHE_NAME = 'skyjo-score-pwa-v1';
+const CACHE_NAME = 'skyjo-score-pwa-v2';
 const BASE = new URL('./', self.location).href;
 const INDEX = new URL('index.html', BASE).href;
 const APP_SHELL = [
   BASE,
   INDEX,
   new URL('manifest.webmanifest', BASE).href,
-  new URL('icon.svg', BASE).href
+  new URL('icon.svg', BASE).href,
+  new URL('icon-192.svg', BASE).href,
+  new URL('icon-512.svg', BASE).href
 ];
 
 self.addEventListener('install', event => {
