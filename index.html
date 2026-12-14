@@ -248,21 +248,41 @@
     function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}
     function refreshInstallButton(){const installed=isStandalone();$('installBtn').classList.toggle('hidden',installed);$('downloadAppBtn').classList.toggle('hidden',installed)}
     function openInstallHelp(){
-      const ua=navigator.userAgent.toLowerCase(),ios=/iphone|ipad|ipod/.test(ua);
+      const ua=navigator.userAgent.toLowerCase();
+      const ios=/iphone|ipad|ipod/.test(ua);
+      const android=/android/.test(ua);
+      const embedded=/; wv\)|\bwv\b|instagram|fban|fbav|line\//.test(ua);
       $('installHelpText').textContent=ios
         ? 'Sur iPhone ou iPad : ouvrez cette page dans Safari, touchez Partager, puis « Sur l’écran d’accueil ».'
-        : 'Si le bouton d’installation natif n’apparaît pas, ouvrez le menu du navigateur puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».';
+        : embedded
+          ? 'Ce navigateur intégré ne permet pas l’installation. Ouvrez cette page dans Chrome, puis touchez « Télécharger l’application » à nouveau.'
+          : android
+            ? 'Dans Chrome, ouvrez le menu ⋮ puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».'
+            : 'Ouvrez cette page dans Chrome ou Edge, puis utilisez « Installer l’application » dans le menu du navigateur.';
       $('installModal').classList.remove('hidden');
     }
     async function installApp(){
       if(isStandalone())return toast('Skyjo Score est déjà installé.');
-      if(deferredInstallPrompt){
-        deferredInstallPrompt.prompt();
-        const choice=await deferredInstallPrompt.userChoice;
-        if(choice.outcome==='accepted')toast('Installation lancée.');
-        deferredInstallPrompt=null;
-        refreshInstallButton();
-        return;
+      const supportsDirectInstall=typeof navigator.install==='function';
+      try{
+        if(supportsDirectInstall){
+          await navigator.install();
+          toast('Installation lancée.');
+          refreshInstallButton();
+          return;
+        }
+        if(deferredInstallPrompt){
+          const promptEvent=deferredInstallPrompt;
+          deferredInstallPrompt=null;
+          await promptEvent.prompt();
+          const choice=await promptEvent.userChoice;
+          if(choice.outcome==='accepted')toast('Installation lancée.');
+          else toast('Installation annulée.');
+          refreshInstallButton();
+          return;
+        }
+      }catch(error){
+        console.error('Installation PWA impossible :',error);
       }
       openInstallHelp();
     }
