@@ -130,7 +130,12 @@
     .mini-card{width:46px;height:60px;border-radius:12px;display:grid;place-items:center;font-size:14px;font-weight:1000;color:#082036;transform:rotate(-6deg);box-shadow:0 9px 16px rgba(0,0,0,.18),inset 0 0 0 2px rgba(255,255,255,.3);flex:0 0 auto;position:relative}
     .mini-card::after{content:"";position:absolute;inset:5px;border-radius:8px;border:2px solid rgba(8,32,54,.09)}
     .score-input{width:100%;height:54px;text-align:center;border-radius:14px;border:1px solid rgba(255,255,255,.13);background:#061d31;color:var(--text);font-size:22px;font-weight:1000;outline:none}
+    .quick-scores{grid-column:1/-1;display:flex;gap:7px;flex-wrap:wrap;padding-top:1px}.quick-score{min-width:42px;height:34px;padding:0 10px;border-radius:11px;background:rgba(255,255,255,.07);color:#eaf4f8;border:1px solid rgba(255,255,255,.1);font-size:12px;font-weight:900;cursor:pointer}.quick-score:active{transform:translateY(1px);background:rgba(255,216,79,.16);color:var(--yellow)}
+    .editing-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;padding:10px 12px;border-radius:14px;background:rgba(255,216,79,.1);border:1px solid rgba(255,216,79,.2);color:#ffe991;font-size:12px;font-weight:850}.editing-notice button{background:transparent;color:#fff4bd;font-weight:900;cursor:pointer}
     .form-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.hint{margin:10px 2px 0;font-size:12px;line-height:1.5;color:var(--muted)}
+    .score-progress{height:5px;border-radius:999px;background:rgba(15,48,70,.09);overflow:hidden;margin-top:7px}.score-progress>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#33dcc8,#ffd84f,#ef666d);transition:width .25s ease}
+    .history-actions{display:flex;gap:10px;align-items:center}.history-actions button{background:transparent;color:#5e7789;cursor:pointer;font-size:12px;font-weight:850}.history-actions button:hover{color:#14384d}
+    .history-toolbar{display:flex;align-items:center;gap:8px}.btn.compact{min-height:34px;padding:0 11px;border-radius:11px;font-size:11px}
 
     .history-round{padding:13px 14px;border-radius:18px;background:rgba(8,35,58,.82);border:1px solid var(--line)}.history-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.history-top strong{font-size:14px}.history-top button{background:transparent;color:var(--muted);cursor:pointer}.history-scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.hist-score{display:flex;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:11px;background:rgba(255,255,255,.04);font-size:12px}.hist-score b{font-size:13px}
 
@@ -198,13 +203,13 @@
       <div class="game-header"><div class="game-title"><p class="eyebrow">Partie en cours</p><h2>Tableau des scores</h2><p id="gameInfo">0 joueur</p></div><div class="round-badge" id="roundBadge">Manche 1</div></div>
       <section class="section"><div class="section-head"><div class="section-title">Classement</div><div class="section-sub">Le plus petit score mène</div></div><div id="leaderboard" class="leaderboard"></div></section>
       <section class="section"><div class="section-head"><div class="section-title">Nouvelle manche</div><div class="section-sub">Les scores négatifs sont acceptés</div></div>
-        <div class="panel"><form id="roundForm"><div id="roundInputs" class="round-form"></div><div class="form-actions"><button class="btn yellow wide" type="submit">Valider la manche</button><button class="btn secondary wide" type="button" id="zeroAllBtn">Mettre 0 partout</button><button class="btn ghost wide" type="button" id="finishGameBtn">Terminer</button></div></form><p class="hint">Une alerte visuelle apparaît à partir de 100 points, mais la partie reste sous votre contrôle : vous choisissez quand la terminer.</p></div>
+        <div class="panel"><div id="editingNotice" class="editing-notice hidden"><span>Modification de la manche <b id="editingRoundNumber">1</b></span><button type="button" id="cancelEditBtn">Annuler</button></div><form id="roundForm"><div id="roundInputs" class="round-form"></div><div class="form-actions"><button class="btn yellow wide" id="submitRoundBtn" type="submit">Valider la manche</button><button class="btn secondary wide" type="button" id="zeroAllBtn">Mettre 0 partout</button><button class="btn ghost wide" type="button" id="finishGameBtn">Terminer</button></div></form><p class="hint">Touchez une valeur rapide ou saisissez directement le score. Une alerte visuelle apparaît à partir de 100 points.</p></div>
       </section>
-      <section class="section"><div class="section-head"><div class="section-title">Historique</div><div class="section-sub" id="historyCount">0 manche</div></div><div id="history" class="history"></div></section>
+      <section class="section"><div class="section-head"><div><div class="section-title">Historique</div><div class="section-sub" id="historyCount">0 manche</div></div><div class="history-toolbar"><button class="btn ghost compact" type="button" id="undoRoundBtn">↶ Annuler la dernière</button></div></div><div id="history" class="history"></div></section>
     </section>
 
     <section id="finishScreen" class="screen">
-      <div class="finish-card"><div class="trophy">★</div><p class="eyebrow">Partie terminée</p><div class="winner-name" id="winnerName">-</div><div class="winner-score" id="winnerScore">0 points</div><div id="finalList" class="final-list"></div><div class="hero-actions" style="justify-content:center;margin-top:18px"><button class="btn yellow" id="rematchBtn">Revanche</button><button class="btn secondary" id="newGameBtn">Nouvelle table</button></div></div>
+      <div class="finish-card"><div class="trophy">★</div><p class="eyebrow">Partie terminée</p><div class="winner-name" id="winnerName">-</div><div class="winner-score" id="winnerScore">0 points</div><div id="finalList" class="final-list"></div><div class="hero-actions" style="justify-content:center;margin-top:18px"><button class="btn yellow" id="rematchBtn">Revanche</button><button class="btn secondary" id="shareResultBtn">Partager le résultat</button><button class="btn secondary" id="newGameBtn">Nouvelle table</button></div></div>
       <section class="section"><div class="section-head"><div class="section-title">Résumé</div></div><div class="stat-row"><div class="stat"><b id="statRounds">0</b><span>Manches</span></div><div class="stat"><b id="statPlayers">0</b><span>Joueurs</span></div><div class="stat"><b id="statLow">0</b><span>Meilleur total</span></div></div></section>
     </section>
   </main>
@@ -231,7 +236,7 @@
     const COLORS=['#36d8c2','#ffd84f','#f6a84a','#61d777','#49afe8','#b08bff','#ff7dae','#8fd5c1'];
     const $=id=>document.getElementById(id);
     const baseState={players:[],selectedIds:[],game:null};
-    let state=loadState(), confirmAction=null, deferredInstallPrompt=null;
+    let state=loadState(), confirmAction=null, deferredInstallPrompt=null, editingRoundIndex=null, wakeLock=null;
 
     function clone(v){return JSON.parse(JSON.stringify(v))}
     function uid(){return crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)}
@@ -240,7 +245,11 @@
     function escapeHtml(v){return String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;')}
     function points(n){const v=Number(n)||0;return `${v} pt${Math.abs(v)===1?'':'s'}`}
     function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200)}
-    function screen(id){['setupScreen','gameScreen','finishScreen'].forEach(x=>$(x).classList.remove('active'));$(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
+    function screen(id){['setupScreen','gameScreen','finishScreen'].forEach(x=>$(x).classList.remove('active'));$(id).classList.add('active');if(id==='gameScreen')requestWakeLock();else releaseWakeLock();window.scrollTo({top:0,behavior:'smooth'})}
+    function vibrate(pattern=20){if('vibrate' in navigator)navigator.vibrate(pattern)}
+    async function requestWakeLock(){if(!('wakeLock' in navigator)||wakeLock||!state.game||state.game.finished)return;try{wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}catch{}}
+    function releaseWakeLock(){if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null}}
+    function scoreProgress(score){return Math.max(0,Math.min(100,Number(score)||0))}
     function openConfirm(title,text,action){$('modalTitle').textContent=title;$('modalText').textContent=text;confirmAction=action;$('confirmModal').classList.remove('hidden')}
     function closeConfirm(){$('confirmModal').classList.add('hidden');confirmAction=null}
     function playerColor(p){return p.color||COLORS[0]}
@@ -316,36 +325,99 @@
     function renderGame(){
       if(!state.game)return screen('setupScreen');
       const game=state.game,t=totals(),sorted=sortedPlayers();
-      $('roundBadge').textContent='Manche '+(game.rounds.length+1);
+      $('roundBadge').textContent=editingRoundIndex===null?'Manche '+(game.rounds.length+1):'Modifier manche '+(editingRoundIndex+1);
       $('gameInfo').textContent=`${game.players.length} joueurs • ${game.rounds.length} manche${game.rounds.length>1?'s':''}`;
       $('historyCount').textContent=`${game.rounds.length} manche${game.rounds.length>1?'s':''}`;
+      $('undoRoundBtn').disabled=!game.rounds.length;
       const board=$('leaderboard');board.innerHTML='';
       sorted.forEach((p,i)=>{
         const score=t[p.id];
         const row=document.createElement('div');row.className='leader';row.dataset.score=score;
-        row.innerHTML=`<div class="rank ${i===0?'r1':i===1?'r2':i===2?'r3':'rx'}">${i+1}</div><div><div class="leader-name">${escapeHtml(p.name)}</div><div class="leader-meta">${score>=100?'Seuil de 100 points atteint':i===0?'En tête':'En jeu'}</div></div><div class="leader-score">${score}<span>points</span></div>`;
+        row.innerHTML=`<div class="rank ${i===0?'r1':i===1?'r2':i===2?'r3':'rx'}">${i+1}</div><div><div class="leader-name">${escapeHtml(p.name)}</div><div class="leader-meta">${score>=100?'Seuil de 100 points atteint':i===0?'En tête':'En jeu'}</div><div class="score-progress" aria-hidden="true"><span style="width:${scoreProgress(score)}%"></span></div></div><div class="leader-score">${score}<span>points</span></div>`;
         board.appendChild(row)
       });
       const inputs=$('roundInputs');inputs.innerHTML='';
-      game.players.forEach((p,i)=>{const row=document.createElement('div');row.className='score-row';row.innerHTML=`<label class="score-person" for="score-${p.id}"><div class="mini-card" style="background:${playerColor(p)}">${playerChip(i)}</div><span><strong>${escapeHtml(p.name)}</strong><small>Total : ${points(t[p.id])}</small></span></label><input class="score-input" id="score-${p.id}" name="${p.id}" type="number" step="1" inputmode="numeric" placeholder="0" autocomplete="off">`;inputs.appendChild(row)});
+      game.players.forEach((p,i)=>{
+        const row=document.createElement('div');row.className='score-row';
+        row.innerHTML=`<label class="score-person" for="score-${p.id}"><div class="mini-card" style="background:${playerColor(p)}">${playerChip(i)}</div><span><strong>${escapeHtml(p.name)}</strong><small>Total : ${points(t[p.id])}</small></span></label><input class="score-input" id="score-${p.id}" name="${p.id}" type="number" step="1" inputmode="numeric" placeholder="0" autocomplete="off"><div class="quick-scores" aria-label="Scores rapides"><button type="button" class="quick-score" data-value="-2">-2</button><button type="button" class="quick-score" data-value="0">0</button><button type="button" class="quick-score" data-value="5">5</button><button type="button" class="quick-score" data-value="10">10</button><button type="button" class="quick-score" data-value="20">20</button></div>`;
+        row.querySelectorAll('.quick-score').forEach(btn=>btn.addEventListener('click',()=>{$('score-'+p.id).value=btn.dataset.value;vibrate(10)}));
+        inputs.appendChild(row)
+      });
+      if(editingRoundIndex!==null&&game.rounds[editingRoundIndex]){
+        const round=game.rounds[editingRoundIndex];
+        game.players.forEach(p=>{$('score-'+p.id).value=Number(round.scores[p.id])||0});
+        $('editingRoundNumber').textContent=editingRoundIndex+1;
+        $('editingNotice').classList.remove('hidden');
+        $('submitRoundBtn').textContent='Enregistrer la modification';
+      }else{
+        editingRoundIndex=null;
+        $('editingNotice').classList.add('hidden');
+        $('submitRoundBtn').textContent='Valider la manche';
+      }
       renderHistory();
     }
 
-    function renderHistory(){const wrap=$('history');wrap.innerHTML='';if(!state.game.rounds.length){wrap.innerHTML='<div class="empty">Aucune manche pour le moment.</div>';return;}[...state.game.rounds].reverse().forEach((r,rev)=>{const idx=state.game.rounds.length-1-rev;const card=document.createElement('div');card.className='history-round';const scores=state.game.players.map(p=>`<div class="hist-score"><span>${escapeHtml(p.name)}</span><b>${Number(r.scores[p.id])||0}</b></div>`).join('');card.innerHTML=`<div class="history-top"><strong>Manche ${idx+1}</strong><button type="button" aria-label="Supprimer la manche ${idx+1}">Supprimer</button></div><div class="history-scores">${scores}</div>`;card.querySelector('button').addEventListener('click',()=>openConfirm(`Supprimer la manche ${idx+1} ?`,'Les totaux seront recalculés automatiquement.',()=>{state.game.rounds.splice(idx,1);saveState();renderGame();toast('Manche supprimée.')}));wrap.appendChild(card)})}
-    function submitRound(){const scores={};let any=false;state.game.players.forEach(p=>{const raw=$('score-'+p.id).value.trim();if(raw!=='')any=true;const n=Number(raw||0);scores[p.id]=Number.isFinite(n)?Math.trunc(n):0});if(!any)return toast('Saisissez au moins un score.');state.game.rounds.push({id:uid(),createdAt:new Date().toISOString(),scores});saveState();renderGame();toast('Manche ajoutée.')}
-    function finishGame(){if(!state.game)return;if(!state.game.rounds.length)return toast('Ajoutez au moins une manche.');state.game.finished=true;state.game.finishedAt=new Date().toISOString();saveState();renderFinish();screen('finishScreen')}
+    function renderHistory(){
+      const wrap=$('history');wrap.innerHTML='';
+      if(!state.game.rounds.length){wrap.innerHTML='<div class="empty">Aucune manche pour le moment.</div>';return;}
+      [...state.game.rounds].reverse().forEach((r,rev)=>{
+        const idx=state.game.rounds.length-1-rev;
+        const card=document.createElement('div');card.className='history-round';
+        const scores=state.game.players.map(p=>`<div class="hist-score"><span>${escapeHtml(p.name)}</span><b>${Number(r.scores[p.id])||0}</b></div>`).join('');
+        card.innerHTML=`<div class="history-top"><strong>Manche ${idx+1}</strong><div class="history-actions"><button type="button" class="edit-round">Modifier</button><button type="button" class="delete-round">Supprimer</button></div></div><div class="history-scores">${scores}</div>`;
+        card.querySelector('.edit-round').addEventListener('click',()=>editRound(idx));
+        card.querySelector('.delete-round').addEventListener('click',()=>openConfirm(`Supprimer la manche ${idx+1} ?`,'Les totaux seront recalculés automatiquement.',()=>{state.game.rounds.splice(idx,1);editingRoundIndex=null;saveState();renderGame();toast('Manche supprimée.')}));wrap.appendChild(card)
+      })
+    }
+    function editRound(index){editingRoundIndex=index;renderGame();$('roundForm').scrollIntoView({behavior:'smooth',block:'center'});vibrate(10)}
+    function cancelRoundEdit(){if(editingRoundIndex===null)return;editingRoundIndex=null;renderGame();toast('Modification annulée.')}
+    function submitRound(){
+      const scores={};let any=false;
+      state.game.players.forEach(p=>{const raw=$('score-'+p.id).value.trim();if(raw!=='')any=true;const n=Number(raw||0);scores[p.id]=Number.isFinite(n)?Math.trunc(n):0});
+      if(!any)return toast('Saisissez au moins un score.');
+      if(editingRoundIndex!==null&&state.game.rounds[editingRoundIndex]){
+        const previous=state.game.rounds[editingRoundIndex];
+        state.game.rounds[editingRoundIndex]={...previous,scores,updatedAt:new Date().toISOString()};
+        editingRoundIndex=null;saveState();renderGame();vibrate([20,30,20]);toast('Manche modifiée.');
+      }else{
+        state.game.rounds.push({id:uid(),createdAt:new Date().toISOString(),scores});saveState();renderGame();vibrate(25);toast('Manche ajoutée.');
+      }
+    }
+    function undoLastRound(){
+      if(!state.game||!state.game.rounds.length)return;
+      const n=state.game.rounds.length;
+      openConfirm('Annuler la dernière manche ?',`La manche ${n} sera supprimée et les totaux seront recalculés.`,()=>{state.game.rounds.pop();editingRoundIndex=null;saveState();renderGame();vibrate(20);toast('Dernière manche annulée.')})
+    }
+    function finishGame(){if(!state.game)return;if(!state.game.rounds.length)return toast('Ajoutez au moins une manche.');editingRoundIndex=null;state.game.finished=true;state.game.finishedAt=new Date().toISOString();saveState();renderFinish();vibrate([40,50,40]);screen('finishScreen')}
+    function resultText(){
+      if(!state.game)return '';
+      const t=totals(),sorted=sortedPlayers();
+      return ['Skyjo Score',...sorted.map((p,i)=>`${i+1}. ${p.name} - ${t[p.id]} points`),`${state.game.rounds.length} manche${state.game.rounds.length>1?'s':''}`].join('\n');
+    }
+    async function shareResult(){
+      const text=resultText();if(!text)return;
+      try{
+        if(navigator.share){await navigator.share({title:'Skyjo Score',text});return}
+        if(navigator.clipboard){await navigator.clipboard.writeText(text);toast('Classement copié.');return}
+      }catch(error){if(error&&error.name==='AbortError')return}
+      window.prompt('Copiez le classement :',text);
+    }
     function renderFinish(){if(!state.game)return;const t=totals(),sorted=sortedPlayers(),w=sorted[0];$('winnerName').textContent=w.name;$('winnerScore').textContent=points(t[w.id]);$('statRounds').textContent=state.game.rounds.length;$('statPlayers').textContent=state.game.players.length;$('statLow').textContent=t[w.id];const list=$('finalList');list.innerHTML='';sorted.forEach((p,i)=>{const row=document.createElement('div');row.className='leader';row.dataset.score=t[p.id];row.innerHTML=`<div class="rank ${i===0?'r1':i===1?'r2':i===2?'r3':'rx'}">${i+1}</div><div class="leader-name">${escapeHtml(p.name)}</div><div class="leader-score">${t[p.id]}<span>points</span></div>`;list.appendChild(row)})}
+
 
     $('addPlayerForm').addEventListener('submit',e=>{e.preventDefault();addPlayer($('playerName').value);$('playerName').value='';$('playerName').focus()});
     $('startGameBtn').addEventListener('click',()=>state.game&&!state.game.finished?openConfirm('Commencer une nouvelle partie ?','La partie en cours sera remplacée.',()=>startGame()):startGame());
     $('resumeBtn').addEventListener('click',()=>{if(!state.game)return;renderGame();screen('gameScreen')});
     $('roundForm').addEventListener('submit',e=>{e.preventDefault();submitRound()});
-    $('zeroAllBtn').addEventListener('click',()=>{if(!state.game)return;state.game.players.forEach(p=>$('score-'+p.id).value='0');toast('Tous les scores sont à 0.')});
+    $('zeroAllBtn').addEventListener('click',()=>{if(!state.game)return;state.game.players.forEach(p=>$('score-'+p.id).value='0');vibrate(10);toast('Tous les scores sont à 0.')});
+    $('cancelEditBtn').addEventListener('click',cancelRoundEdit);
+    $('undoRoundBtn').addEventListener('click',undoLastRound);
     $('finishGameBtn').addEventListener('click',()=>openConfirm('Terminer la partie ?','Le classement final sera calculé à partir des manches enregistrées.',finishGame));
     $('homeBtn').addEventListener('click',()=>{renderSetup();screen('setupScreen')});
     $('resetBtn').addEventListener('click',()=>openConfirm('Tout réinitialiser ?','La liste des joueurs et la partie en cours seront effacées de cet appareil.',()=>{state=clone(baseState);saveState();renderSetup();screen('setupScreen');toast('Données réinitialisées.')}));
-    $('rematchBtn').addEventListener('click',()=>{const ids=state.game.players.map(p=>p.id);state.selectedIds=ids;startGame(ids)});
-    $('newGameBtn').addEventListener('click',()=>{state.game=null;saveState();renderSetup();screen('setupScreen')});
+    $('rematchBtn').addEventListener('click',()=>{const ids=state.game.players.map(p=>p.id);state.selectedIds=ids;editingRoundIndex=null;startGame(ids)});
+    $('shareResultBtn').addEventListener('click',shareResult);
+    $('newGameBtn').addEventListener('click',()=>{editingRoundIndex=null;state.game=null;saveState();renderSetup();screen('setupScreen')});
     $('modalCancel').addEventListener('click',closeConfirm);$('modalConfirm').addEventListener('click',()=>{const a=confirmAction;closeConfirm();if(a)a()});$('confirmModal').addEventListener('click',e=>{if(e.target===$('confirmModal'))closeConfirm()});
     $('installBtn').addEventListener('click',installApp);
     $('downloadAppBtn').addEventListener('click',installApp);
@@ -354,7 +426,8 @@
     $('installModal').addEventListener('click',e=>{if(e.target===$('installModal'))$('installModal').classList.add('hidden')});
     window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;refreshInstallButton()});
     window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;refreshInstallButton();toast('Skyjo Score est installé.')});
-    window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('confirmModal').classList.contains('hidden'))closeConfirm();if(!$('installModal').classList.contains('hidden'))$('installModal').classList.add('hidden')}});
+    window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('confirmModal').classList.contains('hidden'))closeConfirm();if(!$('installModal').classList.contains('hidden'))$('installModal').classList.add('hidden');if(editingRoundIndex!==null)cancelRoundEdit()}});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('gameScreen').classList.contains('active'))requestWakeLock()});
     if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
     renderSetup();refreshInstallButton();if(state.game&&!state.game.finished)$('resumeBtn').classList.remove('hidden');
   })();
