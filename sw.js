@@ -1,4 +1,4 @@
-const CACHE_NAME = 'skyjo-score-pwa-v2';
+const CACHE_NAME = 'skyjo-score-pwa-v3';
 const BASE = new URL('./', self.location).href;
 const INDEX = new URL('index.html', BASE).href;
 const APP_SHELL = [
